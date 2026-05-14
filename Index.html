@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Money Aviator - Withdraw via UPI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+body{
+    font-family:'Poppins',sans-serif;
+    background-color:#121212;
+    color:#ffffff;
+    margin:0;
+    padding:0;
+}
+.app-container{
+    width:100%;
+    max-width:100%;
+    margin:0;
+    min-height:100vh;
+    background-color:#1a1a1a;
+    box-shadow:0 8px 20px rgba(0,0,0,0.6);
+}
+.game-screen{
+    background:linear-gradient(135deg,#0d0d0d 0%,#1f0505 100%);
+    border-bottom:2px solid #e63946;
+    position:relative;
+    overflow:hidden;
+    min-height: 300px;
+}
+.chart-fill{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:55%;
+    background:linear-gradient(to top,rgba(230,57,70,0.3),rgba(230,57,70,0.05));
+    clip-path:polygon(0 100%,100% 60%,100% 100%);
+}
+.btn-cashout{
+    background:linear-gradient(135deg,#e63946 0%,#d90429 100%);
+}
+.ad-overlay{
+    background-color:rgba(0,0,0,0.96);
+}
+.withdraw-status-box{
+    background: #1e1e2a;
+    border-left: 4px solid #e63946;
+}
+</style>
+</head>
+<body class="flex justify-center">
+
+<div class="app-container flex flex-col justify-between relative">
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="flex flex-col justify-between p-8 h-[100vh] bg-zinc-950 text-center">
+    <div class="mt-8">
+        <div class="flex justify-center items-center gap-2 mb-2">
+            <span class="font-bold text-4xl tracking-wider text-red-500">Money</span>
+            <span class="font-light text-4xl tracking-wider text-white">Aviator</span>
+        </div>
+        <p class="text-zinc-500 text-sm mt-2">Apna Gmail ID aur Password daalkar ya Google se login karein.</p>
+    </div>
+    <div class="w-full max-w-xs mx-auto flex flex-col gap-4">
+        <input type="email" id="login-email" placeholder="Email Address" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white">
+        <input type="password" id="login-password" placeholder="Password" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white">
+        <button onclick="loginWithEmail()" class="w-full py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl">Login</button>
+        <div class="flex items-center justify-center gap-2 text-zinc-500 text-xs"><span>OR</span></div>
+        <button onclick="loginWithGoogle()" class="w-full py-3 px-6 bg-white text-black font-semibold rounded-xl flex items-center justify-center gap-4">
+            <svg class="w-5 h-5" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.2 0 6.1 1.2 8.3 3.3l6.2-6.2C33.8 2.5 29.2 0 24 0 13.9 0 5.4 6.7 2.4 16.1l7.6 5.9C11.9 11.5 17.5 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.5-.1-2.9-.4-4.3H24v8.2h12.9c-.6 3.1-2.2 5.7-4.7 7.4l7.6 5.9c4.4-4.1 6.3-10.2 6.3-17.2z"/><path fill="#FBBC05" d="M10.1 28.7c-1-3.2-1-6.6 0-9.8L2.5 13C-1.1 20.2-1.1 28.8 2.5 36l7.6-5.9z"/><path fill="#34A853" d="M24 48c5.8 0 11.3-1.9 15.6-5.4l-7.6-5.9c-2.4 1.6-5.5 2.4-8 2.4-6.6 0-12.2-4.5-14.2-10.5l-7.6 5.9C5.4 41.3 13.9 48 24 48z"/></svg>
+            <span>Sign in with Google</span>
+        </button>
+        <div class="flex justify-between items-center text-sm">
+            <button onclick="openRegister()" class="text-red-400">Register</button>
+            <button onclick="forgotPassword()" class="text-zinc-400">Forgot Password?</button>
+        </div>
+    </div>
+    <div class="text-zinc-600 text-xs tracking-wider mt-4">Powered by Himanshu Singh</div>
+</div>
+
+<!-- MAIN APP (GAME) - HOME PAGE FULL WIDTH -->
+<div id="main-app" class="hidden flex flex-col justify-between h-[100vh]">
+    <header class="p-4 flex justify-between items-center border-b border-zinc-800 bg-zinc-900/50">
+        <div class="flex items-center gap-2">
+            <span class="font-bold text-xl tracking-wider text-red-500">Money</span>
+            <span class="font-light text-xl tracking-wider text-white">Aviator</span>
+        </div>
+        <div class="flex items-center gap-3 relative">
+            <div class="text-right">
+                <p class="text-xs text-zinc-400">Balance</p>
+                <p class="text-sm font-semibold text-green-400" id="user-balance">Rs. 0.00</p>
+            </div>
+            <button onclick="toggleMenu()" class="p-2 bg-zinc-800 rounded-full">&#x22EE;</button>
+            <!-- MENU - SIRF EK OPTION: WITHDRAW FUNDS (ENGLISH) -->
+            <div id="menu-dropdown" class="hidden absolute right-0 top-12 w-48 bg-zinc-900 border border-zinc-800 rounded-xl z-50 py-1">
+                <button onclick="openWithdrawPage()" class="w-full text-left px-4 py-2.5 text-xs text-green-400 hover:bg-zinc-800">💸 Withdraw Funds</button>
+                <button onclick="toggleSound()" id="sound-option" class="w-full text-left px-4 py-2.5 text-xs text-zinc-300 hover:bg-zinc-800">🔊 Sound: On</button>
+                <button onclick="openTerms()" class="w-full text-left px-4 py-2.5 text-xs text-zinc-300 hover:bg-zinc-800">📄 Terms & Conditions</button>
+                <hr class="border-zinc-800">
+                <button onclick="logout()" class="w-full text-left px-4 py-2.5 text-xs text-red-400 hover:bg-zinc-800">🚪 Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-4 flex flex-col justify-between gap-6">
+        <div class="game-screen p-6 rounded-2xl text-center h-80 flex flex-col justify-center items-center">
+            <div class="chart-fill"></div>
+            <div class="text-zinc-500 text-xs uppercase tracking-widest mb-2">Current Multiplier</div>
+            <div id="multiplier-display" class="text-6xl font-extrabold tracking-wider text-white mb-4">1.00x</div>
+            <div class="text-4xl text-red-500 animate-bounce">✈</div>
+            <div class="text-xs text-zinc-400 mt-6" id="game-status">Waiting for game to start...</div>
+        </div>
+        <div class="bg-zinc-900/80 p-5 rounded-2xl border border-zinc-800/60">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-sm font-light text-zinc-400">Base Reward:</span>
+                <span class="text-base font-semibold text-zinc-200">Rs. 0.05</span>
+            </div>
+            <button id="action-btn" onclick="startGame()" class="w-full py-4 rounded-xl text-lg font-bold text-white bg-green-600">START GAME</button>
+            <button id="cashout-btn" onclick="cashOut()" class="w-full py-4 mt-3 rounded-xl text-lg font-bold text-white btn-cashout hidden">CASH OUT</button>
+            <p class="text-xs text-zinc-500 mt-3 text-center">Daily Ads Limit: 25 Ads</p>
+        </div>
+    </main>
+    <div class="text-center pb-3 text-zinc-600 text-xs">Powered by Himanshu Singh</div>
+</div>
+
+<!-- WITHDRAW PAGE (UPI + AMOUNT + PAINTING + AD) - SAME AS VIDROH FUNCTIONALITY -->
+<div id="withdraw-page" class="fixed inset-0 bg-zinc-950 z-50 hidden flex-col">
+    <div class="p-4 border-b border-zinc-800 flex justify-between items-center">
+        <h2 class="text-lg font-bold text-white">💸 Withdraw Funds</h2>
+        <button onclick="closeWithdrawPage()" class="text-red-400 text-xl">✕</button>
+    </div>
+    <div class="p-5 flex-1 overflow-auto">
+        <div class="bg-zinc-900 p-5 rounded-2xl border border-zinc-800">
+            <p class="text-zinc-400 text-sm mb-1">Your Balance</p>
+            <h3 class="text-2xl font-bold text-green-400 mb-5" id="withdraw-balance">Rs. 0.00</h3>
+            
+            <!-- UPI ID BOX -->
+            <label class="text-xs text-zinc-400 block mb-1">UPI ID (Google Pay / PhonePe)</label>
+            <input type="text" id="withdraw-upi" placeholder="ex: 9876543210@okhdfcbank" class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-sm text-white mb-4">
+            
+            <label class="text-xs text-zinc-400 block mb-1">Withdrawal Amount (₹)</label>
+            <input type="number" id="withdraw-amount" placeholder="Minimum ₹10" value="10" step="1" min="10" class="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-sm text-white mb-2">
+            <p class="text-zinc-500 text-xs mb-4">* Amount will be deducted after watching ad</p>
+            
+            <button onclick="requestWithdraw()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl">💸 Withdraw</button>
+        </div>
+        
+        <!-- PAINTING / STATUS BOX -->
+        <div class="withdraw-status-box mt-5 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800">
+            <p class="text-xs text-zinc-400 uppercase tracking-wide">📋 Active Withdraw Status</p>
+            <div id="withdraw-status" class="text-sm text-zinc-300 mt-2 font-mono">
+                No active withdrawal
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AD MODAL -->
+<div id="ad-modal" class="ad-overlay fixed inset-0 z-50 hidden flex-col justify-center items-center p-6 text-center">
+    <div class="max-w-xs w-full bg-zinc-900/80 border border-zinc-800 p-6 rounded-2xl">
+        <p class="text-zinc-400 text-xs mb-1">Ad Loading / Playing</p>
+        <h3 class="text-lg font-semibold text-red-500 mb-6">Watch Ad to Complete Withdrawal</h3>
+        <div class="w-16 h-16 border-4 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+        <p id="ad-timer" class="text-xs text-zinc-400">Ad ends in 5 seconds...</p>
+    </div>
+</div>
+
+</div>
+
+<script>
+let currentBalance = 0.00;
+let baseReward = 0.05;
+let currentMultiplier = 1.00;
+let gameActive = false;
+let crashPoint = 1.00;
+let multiplierInterval;
+let soundEnabled = true;
+let pendingWithdrawData = null;
+
+// --- LOGIN & GAME FUNCTIONS (unchanged) ---
+function loginWithEmail(){
+    let email=document.getElementById('login-email').value;
+    let pass=document.getElementById('login-password').value;
+    if(email.trim()==="" || pass.trim()===""){ alert("Email aur password enter karein."); return; }
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+}
+function loginWithGoogle(){
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('main-app').classList.remove('hidden');
+}
+function openRegister(){ alert("Register page coming soon!"); }
+function forgotPassword(){ let email=prompt("Apna registered email enter karein:"); if(email) alert("Password reset link bhej diya gaya."); }
+function toggleMenu(){ document.getElementById('menu-dropdown').classList.toggle('hidden'); }
+function toggleSound(){
+    soundEnabled=!soundEnabled;
+    document.getElementById('sound-option').textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+}
+function openTerms(){ alert("Terms & Conditions"); }
+function logout(){
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+}
+function startGame(){
+    if(gameActive) return;
+    gameActive=true;
+    currentMultiplier=1.00;
+    crashPoint=(Math.random()*8+1.2).toFixed(2);
+    document.getElementById('action-btn').classList.add('hidden');
+    document.getElementById('cashout-btn').classList.remove('hidden');
+    multiplierInterval=setInterval(()=>{
+        currentMultiplier+=0.05;
+        document.getElementById('multiplier-display').textContent = currentMultiplier.toFixed(2)+"x";
+        if(currentMultiplier>=parseFloat(crashPoint)) endGame(false);
+    },200);
+}
+function endGame(success){
+    clearInterval(multiplierInterval);
+    gameActive=false;
+    document.getElementById('cashout-btn').classList.add('hidden');
+    document.getElementById('action-btn').classList.remove('hidden');
+    if(!success){ document.getElementById('multiplier-display').textContent="0.00x"; alert("Plane crash ho gaya!"); }
+}
+function cashOut(){
+    if(!gameActive) return;
+    clearInterval(multiplierInterval);
+    gameActive=false;
+    showAdForGame(currentMultiplier);
+}
+function showAdForGame(multiplier){
+    document.getElementById('ad-modal').classList.remove('hidden');
+    let timer=5;
+    let countdown=setInterval(()=>{
+        document.getElementById('ad-timer').textContent = "Ad ends in "+timer+" seconds...";
+        timer--;
+        if(timer<0){
+            clearInterval(countdown);
+            document.getElementById('ad-modal').classList.add('hidden');
+            let reward=(multiplier*baseReward).toFixed(2);
+            currentBalance+=parseFloat(reward);
+            document.getElementById('user-balance').textContent = "Rs. "+currentBalance.toFixed(2);
+            document.getElementById('action-btn').classList.remove('hidden');
+            document.getElementById('cashout-btn').classList.add('hidden');
+        }
+    },1000);
+}
+
+// --- WITHDRAW PAGE (VIDROH STYLE) ---
+function openWithdrawPage(){
+    // close menu
+    toggleMenu();
+    // update balance display
+    document.getElementById('withdraw-balance').innerText = "Rs. "+currentBalance.toFixed(2);
+    document.getElementById('withdraw-page').classList.remove('hidden');
+    document.getElementById('withdraw-page').classList.add('flex');
+    // clear previous status
+    document.getElementById('withdraw-status').innerHTML = "No active withdrawal";
+    // clear inputs
+    document.getElementById('withdraw-upi').value = "";
+    document.getElementById('withdraw-amount').value = "10";
+}
+function closeWithdrawPage(){
+    document.getElementById('withdraw-page').classList.add('hidden');
+}
+function requestWithdraw(){
+    let upi = document.getElementById('withdraw-upi').value.trim();
+    let amount = parseFloat(document.getElementById('withdraw-amount').value);
+    if(upi === ""){
+        alert("Please enter UPI ID.");
+        return;
+    }
+    if(isNaN(amount) || amount < 10){
+        alert("Minimum withdrawal amount is ₹10.");
+        return;
+    }
+    if(amount > currentBalance){
+        alert("Insufficient balance!");
+        return;
+    }
+    // store withdrawal data
+    pendingWithdrawData = { upi: upi, amount: amount };
+    // show ad first
+    showAdForWithdraw();
+}
+function showAdForWithdraw(){
+    document.getElementById('ad-modal').classList.remove('hidden');
+    let timer=5;
+    let countdown=setInterval(()=>{
+        document.getElementById('ad-timer').textContent = "Ad ends in "+timer+" seconds...";
+        timer--;
+        if(timer<0){
+            clearInterval(countdown);
+            document.getElementById('ad-modal').classList.add('hidden');
+            if(pendingWithdrawData){
+                // deduct balance
+                currentBalance -= pendingWithdrawData.amount;
+                document.getElementById('user-balance').textContent = "Rs. "+currentBalance.toFixed(2);
+                // update painting / status
+                let statusDiv = document.getElementById('withdraw-status');
+                statusDiv.innerHTML = `✅ WITHDRAWAL PROCESSED!<br>UPI: ${pendingWithdrawData.upi}<br>Amount: ₹${pendingWithdrawData.amount}<br>Time: ${new Date().toLocaleTimeString()}`;
+                alert(`Withdrawal of ₹${pendingWithdrawData.amount} submitted successfully!`);
+                // update balance on withdraw page
+                document.getElementById('withdraw-balance').innerText = "Rs. "+currentBalance.toFixed(2);
+                pendingWithdrawData = null;
+            }
+        }
+    },1000);
+}
+</script>
+</body>
+</html>
